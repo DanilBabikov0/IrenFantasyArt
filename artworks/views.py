@@ -250,7 +250,7 @@ def home(request):
     # Лучшие работы для слайдера (3 самые популярные)
     featured_artworks = Artwork.objects.filter(
         status='available'
-    ).order_by('-views')[:3]
+    ).order_by('?')[:3]
     
     # Одна случайная картина маслом (ID категории 1)
     oil_artworks = Artwork.objects.filter(

@@ -40,6 +40,11 @@ urlpatterns = [
         template_name='robots.txt',
         content_type='text/plain'
     ), name='robots_txt'),
+
+    path('privacy-policy.txt', TemplateView.as_view(
+        template_name='privacy-policy.txt',
+        content_type='text/plain'
+    ), name='privacy-policy'),
 ]
 
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
