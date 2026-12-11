@@ -177,7 +177,9 @@
             <!-- Заголовок и статистика -->
             <div class="mb-4">
                 <h1 class="h2 fw-bold mb-2">
-                    {% if query %}
+                    {% if tag %}
+                        Теги: "{{ tag }}"
+                    {% elif query %}
                         Результаты поиска: "{{ query }}"
                     {% else %}
                         Каталог картин

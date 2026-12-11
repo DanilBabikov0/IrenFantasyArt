@@ -13,7 +13,12 @@ def catalog(request):
     artworks_qs = Artwork.objects.all().select_related(
         'category', 'theme'
     ).prefetch_related('images')
-    
+
+    # --- Фильтр по тегу (отдельный параметр ?tag=) ---
+    tag = request.GET.get('tag', '').strip()
+    if tag:
+        artworks_qs = artworks_qs.filter(tags__icontains=tag)
+
     query = request.GET.get('q', '').strip()
     if query:
         artworks_qs = artworks_qs.filter(
@@ -74,6 +79,8 @@ def catalog(request):
     
     # SEO-заголовок
     seo_title = "Каталог картин | IrenFantasyArt"
+    if tag:
+        seo_title = f"Теги: '{tag}' | Каталог картин | IrenFantasyArt"
     if query:
         seo_title = f"Поиск: '{query}' | Каталог картин | IrenFantasyArt"
     
@@ -84,6 +91,7 @@ def catalog(request):
         'all_categories': all_categories,
         'all_themes': all_themes,
         'query': query,
+        'tag': tag, 
         'total_count': artworks_qs.count(),
         'filtered_count': filtered_artworks.count(),
         'seo_title': seo_title,
