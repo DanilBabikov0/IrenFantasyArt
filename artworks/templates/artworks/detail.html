@@ -147,6 +147,11 @@
                     </div>
                     
                     <div class="detail-row">
+                        <span class="detail-label">Оформление:</span>
+                        <span class="detail-value">{{ artwork.get_framing_display_custom }}</span>
+                    </div>
+
+                    <div class="detail-row">
                         <span class="detail-label">Статус:</span>
                         <span class="detail-value">{{ artwork.get_status_display }}</span>
                     </div>
@@ -161,7 +166,7 @@
                                 <i class="bi bi-cart me-2"></i> Купить онлайн
                             </a>
                         {% else %}
-                            <a href="mailto:{{ EMAIL_ADDRESS }}" class="buy-button">
+                            <a href="mailto:custom@irenfantasyart.ru?subject=Бронирование картины: {{ artwork.title|urlencode }}" class="buy-button">
                                 <i class="bi bi-envelope me-2"></i> Забронировать
                             </a>
                         {% endif %}

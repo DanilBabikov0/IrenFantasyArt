@@ -16,10 +16,10 @@ class ArtworkImageInline(admin.TabularInline):
 
 @admin.register(Artwork)
 class ArtworkAdmin(admin.ModelAdmin):
-    list_display = ['title', 'category', 'theme', 'status', 'price', 'views', 'created_year']
-    list_filter = ['category', 'theme', 'collection', 'status', 'created_year']
+    list_display = ['title', 'category', 'theme', 'status', 'price', 'framing', 'views', 'created_year']
+    list_filter = ['category', 'theme', 'collection', 'status', 'framing', 'created_year']
     search_fields = ['title', 'short_description', 'tags', 'description']
-    list_editable = ['status', 'price']
+    list_editable = ['status', 'price', 'framing']
     prepopulated_fields = {'slug': ('title',)}
     inlines = [ArtworkImageInline]
     
@@ -31,7 +31,7 @@ class ArtworkAdmin(admin.ModelAdmin):
             'fields': ('status', 'price', 'purchase_url')
         }),
         ('Технические данные', {
-            'fields': ('width_cm', 'height_cm', 'created_year')
+            'fields': ('width_cm', 'height_cm', 'created_year', 'framing')
         }),
         ('Описания', {
             'fields': ('short_description', 'description')

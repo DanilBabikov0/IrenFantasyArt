@@ -68,6 +68,13 @@ class Collection(models.Model):
 
 
 class Artwork(models.Model):
+    FRAMING_CHOICES = [
+        ('none', 'Без оформления'),
+        ('frame', 'В раме'),
+        ('frame_mat', 'В раме и паспарту'),
+        ('mat_only', 'Только паспарту'),
+    ]
+
     title = models.CharField(max_length=200, verbose_name="Название")
     slug = models.SlugField(max_length=200, unique=True, blank=False, verbose_name="URL поста")
 
@@ -162,7 +169,25 @@ class Artwork(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     views = models.PositiveIntegerField(default=0, verbose_name="Просмотры")
-    
+
+    framing = models.CharField(
+        max_length=20,
+        choices=FRAMING_CHOICES,
+        default='none',
+        verbose_name="Оформление",
+        help_text="Выберите вариант оформления картины"
+    )
+    def get_framing_display_custom(self):
+        if self.framing == 'none':
+            return "Без оформления"
+        elif self.framing == 'frame':
+            return "В раме"
+        elif self.framing == 'frame_mat':
+            return "В раме и паспарту"
+        elif self.framing == 'mat_only':
+            return "Только паспарту"
+        return "Без оформления"
+
     class Meta:
         verbose_name = "Картина"
         verbose_name_plural = "Картины"
