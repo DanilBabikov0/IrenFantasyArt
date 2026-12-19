@@ -1,0 +1,480 @@
+/* ============================================
+   Страница «Отзывы» — IrenFantasyArt
+   ============================================ */
+
+/* --- Шапка --- */
+.reviews-header {
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.reviews-title {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-weight: 400;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    color: #2d2d2d;
+    letter-spacing: -0.02em;
+}
+
+.reviews-subtitle {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: #6c757d;
+}
+
+/* --- Фильтры --- */
+.reviews-filters .btn-group {
+    gap: 0.5rem;
+}
+
+.reviews-filters .btn-outline-primary {
+    border-radius: 50px;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.9rem;
+    border-color: #dee2e6;
+    color: #495057;
+    transition: all 0.2s ease;
+}
+
+.reviews-filters .btn-outline-primary:hover {
+    border-color: #adb5bd;
+    color: #212529;
+    background-color: #f8f9fa;
+}
+
+.reviews-filters .btn-outline-primary.active {
+    background-color: #2d2d2d;
+    border-color: #2d2d2d;
+    color: #fff;
+}
+
+/* --- Masonry --- */
+.reviews-masonry {
+    column-count: 1;
+    column-gap: 1.5rem;
+}
+
+@media (min-width: 641px) {
+    .reviews-masonry {
+        column-count: 2;
+    }
+}
+
+@media (min-width: 1024px) {
+    .reviews-masonry {
+        column-count: 3;
+    }
+}
+
+/* --- Карточка отзыва --- */
+.review-card {
+    break-inside: avoid;
+    margin-bottom: 1.5rem;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.3s ease;
+    /* FIX: карточка занимает всю ширину колонки masonry */
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.review-card.animate-in {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.review-card:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Карточка без фото --- */
+.review-card.no-photo {
+    padding: 2rem 1.5rem;
+}
+
+.review-card.no-photo .review-body {
+    padding: 0;
+}
+
+.review-card.no-photo .review-text {
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+
+/* Фото в карточке */
+.review-photo-wrapper {
+    position: relative;
+    cursor: pointer;
+    overflow: hidden;
+    width: 100%;
+}
+
+.review-photo-wrapper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0);
+    transition: background 0.3s ease;
+}
+
+.review-photo-wrapper:hover::after {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.review-photo {
+    width: 100%;
+    display: block;
+    object-fit: cover;
+}
+
+.review-photo-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 2;
+}
+
+.review-photo-wrapper:hover .review-photo-overlay {
+    opacity: 1;
+}
+
+.review-photo-overlay i {
+    color: #fff;
+    font-size: 2rem;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+/* --- Тело карточки --- */
+.review-body {
+    padding: 1.25rem;
+    /* FIX: предотвращает выход контента за границы */
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
+    hyphens: auto;
+}
+
+/* --- Текст отзыва --- */
+.review-text {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: #333;
+    margin: 0 0 1rem;
+    position: relative;
+    /* FIX: текст не вылезает за ширину карточки */
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: break-word;
+    hyphens: auto;
+}
+
+.review-text .review-text-truncated {
+    display: none;
+}
+
+.review-text.show-truncated .review-text-full {
+    display: none;
+}
+
+.review-text.show-truncated .review-text-truncated {
+    display: inline;
+}
+
+.review-read-more {
+    background: none;
+    border: none;
+    color: #0088cc;
+    font-size: 0.85rem;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+    font-family: inherit;
+    margin-top: 0.25rem;
+    display: inline-block;
+}
+
+.review-read-more:hover {
+    color: #006699;
+}
+
+/* --- Подпись --- */
+.review-footer {
+    border-top: 1px solid #f0f0f0;
+    padding-top: 0.75rem;
+    /* FIX: подпись не вылезает */
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+.review-author {
+    font-size: 0.85rem;
+    color: #495057;
+}
+
+.review-author strong {
+    color: #2d2d2d;
+}
+
+.review-city {
+    color: #6c757d;
+    font-weight: 400;
+}
+
+.review-date {
+    font-size: 0.8rem;
+    color: #adb5bd;
+    margin-top: 0.25rem;
+}
+
+.review-artwork-link {
+    display: inline-block;
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: #0088cc;
+    text-decoration: none;
+    transition: color 0.2s ease;
+    /* FIX: длинная ссылка переносится */
+    max-width: 100%;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+}
+
+.review-artwork-link:hover {
+    color: #006699;
+    text-decoration: underline;
+}
+
+.review-artwork-link i {
+    font-size: 0.8rem;
+}
+
+/* --- Пустое состояние --- */
+.reviews-empty-state {
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* --- Постраничная навигация --- */
+.reviews-pagination {
+    border-top: 1px solid #e9ecef;
+    padding-top: 1.5rem;
+}
+
+.reviews-page-info {
+    font-size: 0.9rem;
+    padding: 0 1rem;
+}
+
+.reviews-pagination .btn {
+    border-radius: 50px;
+    padding: 0.4rem 1rem;
+    font-size: 0.85rem;
+}
+
+/* --- Отзывы на других площадках --- */
+.reviews-other-platforms {
+    border-top: 1px solid #e9ecef;
+}
+
+.reviews-other-platforms h2 {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-weight: 400;
+    font-size: 1.3rem;
+    color: #2d2d2d;
+}
+
+/* --- Финальный CTA --- */
+.reviews-cta {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+}
+
+.reviews-cta h2 {
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-weight: 400;
+    font-size: 1.4rem;
+    color: #2d2d2d;
+}
+
+.reviews-cta .btn-primary {
+    background: #2d2d2d;
+    border: none;
+    border-radius: 50px;
+    padding: 0.7rem 1.5rem;
+}
+
+.reviews-cta .btn-primary:hover {
+    background: #1a1a1a;
+}
+
+.reviews-cta .btn-outline-primary {
+    border-radius: 50px;
+    padding: 0.7rem 1.5rem;
+}
+
+/* --- Lightbox --- */
+.lightbox-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+}
+
+.lightbox-modal.active {
+    display: flex;
+}
+
+.lightbox-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(4px);
+}
+
+.lightbox-content {
+    position: relative;
+    z-index: 1;
+    max-width: 90vw;
+    max-height: 90vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.lightbox-body {
+    position: relative;
+    max-width: 90vw;
+    max-height: 85vh;
+}
+
+#lightboxImage {
+    max-width: 90vw;
+    max-height: 80vh;
+    object-fit: contain;
+    border-radius: 4px;
+}
+
+.lightbox-caption {
+    text-align: center;
+    color: #fff;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    font-size: 0.95rem;
+    margin-top: 0.75rem;
+    opacity: 0.9;
+}
+
+.lightbox-close {
+    position: fixed;
+    top: 1rem;
+    right: 1.5rem;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 2.5rem;
+    cursor: pointer;
+    z-index: 2;
+    line-height: 1;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+
+.lightbox-close:hover {
+    opacity: 1;
+}
+
+.lightbox-prev,
+.lightbox-next {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.15);
+    border: none;
+    color: #fff;
+    font-size: 2rem;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+.lightbox-prev:hover,
+.lightbox-next:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.lightbox-prev {
+    left: 1.5rem;
+}
+
+.lightbox-next {
+    right: 1.5rem;
+}
+
+/* --- Адаптивность --- */
+@media (max-width: 360px) {
+    .reviews-masonry {
+        column-gap: 1rem;
+    }
+    
+    .review-body {
+        padding: 1rem;
+    }
+    
+    .review-text {
+        font-size: 0.9rem;
+    }
+    
+    .reviews-cta {
+        padding: 1.5rem 1rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .reviews-header {
+        padding: 0 1rem;
+    }
+    
+    .reviews-filters .btn-group {
+        flex-direction: column;
+        gap: 0.4rem;
+    }
+    
+    .reviews-filters .btn-outline-primary {
+        width: 100%;
+    }
+    
+    .lightbox-prev {
+        left: 0.5rem;
+    }
+    
+    .lightbox-next {
+        right: 0.5rem;
+    }
+    
+    .lightbox-prev,
+    .lightbox-next {
+        width: 40px;
+        height: 40px;
+        font-size: 1.5rem;
+    }
+}

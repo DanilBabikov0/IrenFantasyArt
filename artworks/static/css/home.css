@@ -284,6 +284,22 @@
     bottom: 2rem;
 }
 
+.home-review-card {
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.home-review-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.home-review-image {
+    height: 200px;
+    object-fit: cover;
+}
+
 /* Адаптивность */
 @media (max-width: 768px) {
     .hero-title {

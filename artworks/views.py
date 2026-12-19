@@ -2,7 +2,7 @@
 from django.shortcuts import render, get_object_or_404
 from django.db.models import Prefetch, Count, Q
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from .models import Artwork, Category, Theme, Collection, ArtworkImage
+from .models import Artwork, Category, Theme, Collection, ArtworkImage, Review
 from .filters import ArtworkFilter
 import random
 
@@ -114,7 +114,7 @@ def artwork_detail(request, slug):
     """Детальная страница картины"""
     artwork = get_object_or_404(
         Artwork.objects.select_related('category', 'theme', 'collection')
-                       .prefetch_related('images'),
+                       .prefetch_related('images', 'reviews'),
         slug=slug
     )
 
@@ -154,6 +154,7 @@ def artwork_detail(request, slug):
         'artwork': artwork,
         'similar_artworks': similar_artworks,
         'collection_artworks': collection_artworks,
+        'artwork_reviews': artwork.reviews.filter(status='published')[:2],
     }
     
     return render(request, 'artworks/detail.html', context)
@@ -298,7 +299,15 @@ def home(request):
         ).order_by('-created_at')[:4]
     except (ImportError, RuntimeError):
         pass
-    
+
+    try:
+        from .models import Review
+        home_reviews = Review.objects.filter(
+            status='published'
+        ).select_related('artwork').prefetch_related('photos')[:3]
+    except ImportError:
+        home_reviews = []
+
     context = {
         'featured_artworks': featured_artworks,
         'oil_artwork': oil_artwork,
@@ -306,6 +315,7 @@ def home(request):
         'small_artwork': small_artwork,
         'artwork_in_collection': artwork_in_collection,
         'recent_posts': recent_posts,
+        'home_reviews': home_reviews,
     }
     return render(request, 'artworks/home.html', context)
 
@@ -406,3 +416,46 @@ def search(request):
     }
     
     return render(request, 'artworks/search.html', context)
+
+
+def reviews(request):
+    """Страница отзывов покупателей"""
+    reviews_qs = Review.objects.filter(status='published').select_related('artwork')
+    
+    # Фильтр по метке
+    tag = request.GET.get('tag', '')
+    if tag in dict(Review.TAG_CHOICES):
+        reviews_qs = reviews_qs.filter(tag=tag)
+    
+    # Пагинация
+    per_page = 12
+    paginator = Paginator(reviews_qs, per_page)
+    page = request.GET.get('page', 1)
+    
+    try:
+        reviews = paginator.page(page)
+    except PageNotAnInteger:
+        reviews = paginator.page(1)
+    except EmptyPage:
+        reviews = paginator.page(paginator.num_pages)
+    
+    # Последние опубликованные отзывы (для главной страницы)
+    recent_reviews = Review.objects.filter(
+        status='published',
+    ).select_related('artwork').prefetch_related('photos')[:3]
+    
+    seo_title = "Отзывы покупателей | IrenFantasyArt"
+    if tag == 'interior':
+        seo_title = "Отзывы — картины в интерьере | IrenFantasyArt"
+    elif tag == 'delivery':
+        seo_title = "Отзывы — доставка и упаковка | IrenFantasyArt"
+    
+    context = {
+        'reviews': reviews,
+        'recent_reviews': recent_reviews,
+        'total_reviews': reviews_qs.count(),
+        'seo_title': seo_title,
+        'current_tag': tag,
+    }
+    
+    return render(request, 'artworks/reviews.html', context)

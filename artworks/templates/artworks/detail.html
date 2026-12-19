@@ -224,6 +224,43 @@
         </div>
     </div>
     
+    <!-- Блок «Отзыв покупателя -->
+    {% if artwork_reviews %}
+    <div class="artwork-reviews-section mt-5">
+        <h2 class="section-title">
+            <i class="bi bi-chat-quote me-2"></i>Отзыв покупателя
+        </h2>
+        {% for review in artwork_reviews %}
+        <div class="artwork-review-card mb-3">
+            {% if review.photos.all %}
+                {% for photo in review.photos.all|slice:":1" %}
+                <div class="artwork-review-photo">
+                    <img src="{{ photo.photo.url }}" alt="{{ photo.alt|default:review.name }}" loading="lazy">
+                </div>
+                {% endfor %}
+            {% elif review.photo %}
+            <!-- Старое поле photo (для обратной совместимости) -->
+            <div class="artwork-review-photo">
+                <img src="{{ review.photo.url }}" alt="{{ review.photo_alt|default:review.name }}" loading="lazy">
+            </div>
+            {% endif %}
+            <div class="artwork-review-content">
+                <p class="artwork-review-text">«{{ review.text|truncatewords:30 }}»</p>
+                <div class="artwork-review-author">
+                    <strong>{{ review.name }}</strong>
+                    {% if review.city %}<span class="artwork-review-city">, {{ review.city }}</span>{% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        <div class="text-center mt-3">
+            <a href="{% url 'reviews' %}" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-chat-dots me-1"></i>Все отзывы
+            </a>
+        </div>
+    </div>
+    {% endif %}
+    
     <!-- Работы из коллекции -->
     {% if artwork.collection and collection_artworks %}
     <div class="similar-section">
@@ -241,7 +278,7 @@
                 <div class="similar-card-content">
                     <div class="similar-card-title">{{ art.title|truncatechars:40 }}</div>
                     <div class="similar-card-meta">
-                        {{ art.get_dimensions }} • {{ art.created_year }}
+                        {{ art.get_dimensions }} &bull; {{ art.created_year }}
                     </div>
                     <div class="similar-card-price">
                         {{ art.get_price_display }}
@@ -275,7 +312,7 @@
                 <div class="similar-card-content">
                     <div class="similar-card-title">{{ similar.title|truncatechars:40 }}</div>
                     <div class="similar-card-meta">
-                        {{ similar.get_dimensions }} • {{ similar.created_year }}
+                        {{ similar.get_dimensions }} &bull; {{ similar.created_year }}
                     </div>
                     <div class="similar-card-price">
                         {{ similar.get_price_display }}

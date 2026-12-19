@@ -1,10 +1,10 @@
 {% extends 'artworks/base.html' %}
 {% load static %}
 
-{% block title %}Главная | IrenFantasyArt{% endblock %}
+{% block title %}Авторские картины маслом и пастелью от IrenFantasyArt | Купить живопись для интерьера{% endblock %}
 
 {% block meta_description %}
-Авторские картины маслом и пастелью для интерьера. Оригинальные работы в единственном экземпляре. Покупка напрямую у художника.
+Откройте уникальные авторские картины маслом и пастелью от IrenFantasyArt. Купите оригинальную живопись для вашего интерьера напрямую у художника. Доставка по России. Закажите свой шедевр сегодня!
 {% endblock %}
 
 {% block meta_keywords %}картины, художник, оригинальные картины, заказать картину{% endblock %}
@@ -23,8 +23,8 @@
         <div class="row align-items-center">
             <!-- Текстовая часть -->
             <div class="col-lg-6 mb-5 mb-lg-0">
-                <h1 class="hero-title mb-4">Ирен Фентази Арт</h1>
-                <p class="hero-subtitle lead mb-4">Оригинальные картины пастелью, маслом</p>
+                <h1 class="hero-title mb-4">Авторские картины маслом и пастелью для вашего интерьера</h1>
+                <p class="hero-subtitle lead mb-4">Погрузитесь в мир уникальной живописи, созданной с душой. Каждая картина – это эксклюзивное произведение искусства, способное преобразить ваш дом и подарить вдохновение.</p>
                 
                 <div class="hero-buttons d-flex flex-wrap gap-3">
                     <a href="{% url 'catalog' %}" class="btn btn-primary btn-lg px-4">
@@ -104,7 +104,7 @@
         <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
             <!-- Масло -->
             <div class="col">
-                <a href="{% url 'catalog' %}?category=1" class="category-card card border-0 shadow-sm h-100 text-decoration-none">
+                <a href="{% url 'catalog' %}?category=4" class="category-card card border-0 shadow-sm h-100 text-decoration-none">
                     <div class="category-image-wrapper">
                         {% if oil_artwork and oil_artwork.images.all %}
                         <img src="{{ oil_artwork.images.first.image.url }}" 
@@ -258,6 +258,57 @@
 </section>
 {% endif %}
 
+<!-- Отзывы покупателей -->
+{% if home_reviews %}
+<section class="home-reviews-section mb-5">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h2 class="section-title mb-0">Отзывы покупателей</h2>
+                    <a href="{% url 'reviews' %}" class="btn btn-outline-primary">
+                        Все отзывы <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row g-4">
+            {% for review in home_reviews %}
+            <div class="col-lg-4 col-md-6">
+                <div class="home-review-card card border-0 shadow-sm h-100">
+                    {% if review.photos.all %}
+                        {% for photo in review.photos.all|slice:":1" %}
+                        <img src="{{ photo.photo.url }}" 
+                             class="card-img-top home-review-image" 
+                             alt="{{ photo.alt|default:review.name }}" 
+                             loading="lazy">
+                        {% endfor %}
+                    {% elif review.photo %}
+                    <img src="{{ review.photo.url }}" 
+                         class="card-img-top home-review-image" 
+                         alt="{{ review.photo_alt|default:review.name }}" 
+                         loading="lazy">
+                    {% endif %}
+                    <div class="card-body">
+                        <p class="card-text text-muted small mb-3">
+                            «{{ review.text|truncatewords:20 }}»
+                        </p>
+                        <div class="d-flex align-items-center">
+                            <strong>{{ review.name }}</strong>
+                            {% if review.city %}
+                            <span class="text-muted ms-1">, {{ review.city }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
 <!-- Призыв к действию -->
 <section class="cta-section">
     <div class="container">
@@ -266,7 +317,7 @@
                 <div class="row align-items-center">
                     <div class="col-lg-8 mb-4 mb-lg-0">
                         <h2 class="cta-title mb-3">Хотите картину в вашем интерьере?</h2>
-                        <p class="cta-subtitle lead mb-4">Ищете подарок с душой? Уникальная картина создаст атмосферу волшебства в вашем доме или станет незабываемым подарком.</p>
+                        <p class="cta-subtitle lead mb-4">Найдите идеальную картину для вашего интерьера или уникальный подарок! Каждая работа IrenFantasyArt – это не просто картина, а часть души художника, которая принесет в ваш дом атмосферу уюта и вдохновения. Ищете что-то особенное? Я помогу вам выбрать идеальный шедевр или создам его по вашему индивидуальному заказу.</p>
                         
                         <div class="cta-info d-flex align-items-center">
                             <div class="me-3">

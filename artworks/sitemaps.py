@@ -40,7 +40,7 @@ class StaticViewSitemap(Sitemap):
     protocol = 'http'  # ← http для локальной разработки
 
     def items(self):
-        return ['home', 'catalog', 'about', 'contact', 'collections']
+        return ['home', 'catalog', 'about', 'contact', 'collections', 'reviews']
 
     def location(self, item):
         return reverse(item)

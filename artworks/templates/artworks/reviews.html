@@ -1,0 +1,207 @@
+{% extends 'artworks/base.html' %}
+{% load static %}
+
+{% block title %}{{ seo_title }}{% endblock %}
+
+{% block meta_description %}
+Отзывы покупателей картин Ирины Бабиковой. Реальные фото интерьеров, отзывы о доставке и упаковке.
+{% endblock %}
+
+{% block meta_keywords %}отзывы, отзывы покупателей, картины в интерьере, доставка картин{% endblock %}
+
+{% block og_title %}{{ seo_title }}{% endblock %}
+{% block og_description %}Отзывы покупателей картин Ирины Бабиковой. Реальные фото интерьеров.{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Шапка -->
+    <div class="reviews-header text-center mb-5">
+        <h1 class="reviews-title mb-3">Отзывы покупателей</h1>
+        <p class="reviews-subtitle lead text-muted">
+            Картины, которые уже живут в домах
+        </p>
+    </div>
+
+    <!-- Пустое состояние — нет отзывов вообще -->
+    {% if total_reviews == 0 %}
+    <div class="text-center py-5 reviews-empty-state">
+        <div class="mb-4">
+            <i class="bi bi-chat-dots text-muted" style="font-size: 4rem;"></i>
+        </div>
+        <h3 class="mb-3">Пока нет отзывов</h3>
+        <p class="text-muted mb-4">
+            Это первая картина на сайте. Как только покупатели оставят отзывы, они появятся здесь.
+        </p>
+        <a href="{% url 'catalog' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-palette me-2"></i>Смотреть каталог
+        </a>
+    </div>
+
+    <!-- Пустое состояние — есть отзывы, но фильтр ничего не дал -->
+    {% elif reviews.paginator.num_pages == 0 or reviews|length == 0 %}
+    <div class="text-center py-5">
+        <p class="text-muted mb-4">По выбранному фильтру отзывов пока нет.</p>
+        <a href="{% url 'reviews' %}" class="btn btn-outline-primary">
+            Показать все отзывы
+        </a>
+    </div>
+
+    {% else %}
+
+    <!-- Фильтры-метки (показывать если 12+ отзывов) -->
+    {% if total_reviews >= 12 %}
+    <div class="reviews-filters text-center mb-4">
+        <div class="btn-group flex-wrap" role="group" aria-label="Фильтры отзывов">
+            <a href="{% url 'reviews' %}" 
+               class="btn btn-outline-primary {% if not current_tag %}active{% endif %}">
+                Все
+            </a>
+            <a href="?tag=interior" 
+               class="btn btn-outline-primary {% if current_tag == 'interior' %}active{% endif %}">
+                <i class="bi bi-house me-1"></i>В интерьере
+            </a>
+            <a href="?tag=delivery" 
+               class="btn btn-outline-primary {% if current_tag == 'delivery' %}active{% endif %}">
+                <i class="bi bi-truck me-1"></i>Доставка и упаковка
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Лента отзывов — masonry -->
+    <div class="reviews-masonry" id="reviewsMasonry">
+        {% for review in reviews %}
+        <div class="review-card" data-review-id="{{ review.id }}">
+            <!-- Фото -->
+            {% if review.photos.all %}
+                {% for photo in review.photos.all|slice:":1" %}
+                <div class="review-photo-wrapper" data-review-id="{{ review.id }}">
+                    <img src="{{ photo.photo.url }}" 
+                         alt="{{ photo.alt|default:review.name|add:' — отзыв о картине '|add:review.artwork.title|default:'' }}"
+                         class="review-photo"
+                         loading="lazy">
+                    <div class="review-photo-overlay">
+                        <i class="bi bi-zoom-in"></i>
+                    </div>
+                </div>
+                {% endfor %}
+            {% elif review.photo %}
+            <!-- Старое поле photo (для обратной совместимости) -->
+            <div class="review-photo-wrapper" data-review-id="{{ review.id }}">
+                <img src="{{ review.photo.url }}" 
+                     alt="{{ review.photo_alt|default:review.name|add:' — отзыв о картине '|add:review.artwork.title|default:'' }}"
+                     class="review-photo"
+                     loading="lazy">
+                <div class="review-photo-overlay">
+                    <i class="bi bi-zoom-in"></i>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Текст -->
+            <div class="review-body">
+                <blockquote class="review-text" data-text-length="{{ review.text|length }}">
+                    {{ review.text }}
+                </blockquote>
+
+                <!-- Подпись -->
+                <footer class="review-footer">
+                    <div class="review-author">
+                        <strong>{{ review.name }}</strong>
+                        {% if review.city %}
+                        <span class="review-city">{{ review.city }}</span>
+                        {% endif %}
+                    </div>
+                    {% if review.purchase_date %}
+                    <div class="review-date">{{ review.purchase_date }}</div>
+                    {% endif %}
+                    {% if review.artwork %}
+                    <a href="{{ review.artwork.get_absolute_url }}" class="review-artwork-link">
+                        <i class="bi bi-palette me-1"></i>{{ review.artwork.title }}
+                    </a>
+                    {% endif %}
+                </footer>
+            </div>
+        </div>
+        {% empty %}
+        <div class="text-center py-5">
+            <p class="text-muted mb-4">По выбранному фильтру отзывов пока нет.</p>
+            <a href="{% url 'reviews' %}" class="btn btn-outline-primary">
+                Показать все отзывы
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Постраничная навигация -->
+    {% if reviews.paginator.num_pages > 1 %}
+    <nav aria-label="Навигация по отзывам" class="reviews-pagination text-center mt-5">
+        {% if reviews.has_previous %}
+        <a href="?page={{ reviews.previous_page_number }}{% if current_tag %}&tag={{ current_tag }}{% endif %}" 
+           class="btn btn-outline-primary me-2"
+           rel="prev">
+            <i class="bi bi-arrow-left me-1"></i>Назад
+        </a>
+        {% endif %}
+
+        <span class="reviews-page-info text-muted">
+            Страница {{ reviews.number }} из {{ reviews.paginator.num_pages }}
+        </span>
+
+        {% if reviews.has_next %}
+        <a href="?page={{ reviews.next_page_number }}{% if current_tag %}&tag={{ current_tag }}{% endif %}" 
+           class="btn btn-outline-primary ms-2"
+           rel="next">
+            Вперёд<i class="bi bi-arrow-right ms-1"></i>
+        </a>
+        {% endif %}
+    </nav>
+    {% endif %}
+
+    <!-- Финальный блок CTA -->
+    <div class="reviews-cta text-center mt-5 pt-5">
+        <h2 class="h3 mb-3">Хотите поделиться впечатлениями?</h2>
+        <p class="text-muted mb-4">
+            Напишите мне на почту или в Telegram — я опубликую ваш отзыв вместе с фото картины в интерьере.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <a href="{% url 'catalog' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-palette me-2"></i>Смотреть каталог
+            </a>
+            <a href="https://t.me/{{ TELEGRAM_USERNAME }}" target="_blank" class="btn btn-outline-primary btn-lg"
+               style="background: linear-gradient(135deg, #0088cc, #24a1e0); border: none; color: #fff;">
+                <i class="bi bi-telegram me-2"></i>Написать художнику
+            </a>
+        </div>
+        <p class="text-muted small mt-4">
+            По вопросам удаления отзыва: <a href="mailto:{{ EMAIL_ADDRESS }}">{{ EMAIL_ADDRESS }}</a>
+        </p>
+    </div>
+
+    {% endif %}
+</div>
+
+<!-- Lightbox модальное окно -->
+<!--
+<div class="lightbox-modal" id="lightboxModal">
+    <div class="lightbox-overlay" id="lightboxOverlay"></div>
+    <div class="lightbox-content">
+        <button class="lightbox-close" id="lightboxClose" aria-label="Закрыть">&times;</button>
+        <button class="lightbox-prev" id="lightboxPrev" aria-label="Предыдущее">&lt;</button>
+        <button class="lightbox-next" id="lightboxNext" aria-label="Следующее">&gt;</button>
+        <div class="lightbox-body">
+            <img src="" alt="" id="lightboxImage">
+            <div class="lightbox-caption" id="lightboxCaption"></div>
+        </div>
+    </div>
+</div>
+-->
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/reviews.js' %}"></script>
+{% endblock %}

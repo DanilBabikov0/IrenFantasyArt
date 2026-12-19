@@ -10,6 +10,7 @@ from django.core.files.base import ContentFile
 from unidecode import unidecode
 import os
 
+
 class Category(models.Model):
     name = models.CharField(max_length=100, verbose_name="Название категории")
     
@@ -21,6 +22,7 @@ class Category(models.Model):
     def __str__(self):
         return self.name
     
+
 
 class Theme(models.Model):
     name = models.CharField(max_length=100, verbose_name="Название тематики")
@@ -259,14 +261,11 @@ class ArtworkImage(models.Model):
         ordering = ['order', 'id']
     
     def save(self, *args, **kwargs):
-        # Флаг для отслеживания, было ли изображение сжато
         is_new_image = False
         
-        # Сжимаем изображение только при первой загрузке или изменении
         if self.image and not self.pk:
             is_new_image = True
         elif self.image and self.pk:
-            # Проверяем, изменилось ли изображение
             try:
                 old_instance = ArtworkImage.objects.get(pk=self.pk)
                 if old_instance.image != self.image:
@@ -277,16 +276,12 @@ class ArtworkImage(models.Model):
         if is_new_image and self.image:
             try:
                 img = Image.open(self.image)
-                
-                # Максимальные размеры
                 max_width = 2000
                 max_height = 2000
                 
-                # Изменяем размер если нужно
                 if img.width > max_width or img.height > max_height:
                     img.thumbnail((max_width, max_height), Image.Resampling.LANCZOS)
                 
-                # Конвертируем в RGB если нужно
                 if img.mode in ('RGBA', 'LA', 'P'):
                     background = Image.new('RGB', img.size, (255, 255, 255))
                     if img.mode in ('RGBA', 'LA'):
@@ -295,19 +290,14 @@ class ArtworkImage(models.Model):
                         background.paste(img)
                     img = background
                 
-                # Сохраняем в буфер
                 img_io = BytesIO()
                 img.save(img_io, format='JPEG', quality=85, optimize=True)
                 img_io.seek(0)
                 
-                # Транслитерируем имя файла
                 original_name = os.path.basename(self.image.name)
                 name, ext = os.path.splitext(original_name)
-                
-                # Конвертируем кириллицу в латиницу
-                name = unidecode(name)  # Транслитерация
-                name = slugify(name)     # Убираем спецсимволы, делаем нижний регистр
-                
+                name = unidecode(name)
+                name = slugify(name)
                 new_name = f"{name}_compressed.jpg"
                 
                 self.image.save(
@@ -316,22 +306,149 @@ class ArtworkImage(models.Model):
                     save=False
                 )
             except Exception as e:
-                # Если ошибка при сжатии, оставляем оригинальное изображение
                 print(f"Ошибка сжатия изображения: {e}")
         
-        # Устанавливаем первичное изображение
         if not self.pk and not ArtworkImage.objects.filter(artwork=self.artwork).exists():
             self.is_primary = True
         
-        # Гарантируем только одно первичное изображение
         if self.is_primary:
             ArtworkImage.objects.filter(
                 artwork=self.artwork, 
                 is_primary=True
             ).exclude(pk=self.pk).update(is_primary=False)
         
-        # Сохраняем модель
         super().save(*args, **kwargs)
     
     def __str__(self):
         return f"Изображение для {self.artwork.title}"
+
+
+class Review(models.Model):
+    """Отзывы покупателей"""
+    
+    TAG_CHOICES = [
+        ('interior', 'В интерьере'),
+        ('delivery', 'Доставка и упаковка'),
+    ]
+    
+    STATUS_CHOICES = [
+        ('draft', 'Черновик'),
+        ('published', 'Опубликован'),
+    ]
+    
+    artwork = models.ForeignKey(
+        Artwork,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        verbose_name="Связанная работа",
+        related_name='reviews'
+    )
+    name = models.CharField(
+        max_length=100,
+        verbose_name="Имя"
+    )
+    city = models.CharField(
+        max_length=100,
+        blank=True,
+        default='',
+        verbose_name="Город"
+    )
+    purchase_date = models.CharField(
+        max_length=20,
+        blank=True,
+        default='',
+        verbose_name="Дата покупки (месяц и год)",
+        help_text="Например: 'март 2025'"
+    )
+    text = models.TextField(
+        verbose_name="Текст отзыва"
+    )
+    tag = models.CharField(
+        max_length=20,
+        choices=TAG_CHOICES,
+        default='interior',
+        verbose_name="Метка"
+    )
+    screenshot = models.ImageField(
+        upload_to='reviews/screenshots/%Y/%m/%d/',
+        blank=True,
+        null=True,
+        verbose_name="Скриншот переписки"
+    )
+    consent = models.BooleanField(
+        default=False,
+        verbose_name="Есть согласие на публикацию"
+    )
+    pinned = models.BooleanField(
+        default=False,
+        verbose_name="Закреплен (показывается вверху)"
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='draft',
+        verbose_name="Статус"
+    )
+    order = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Порядок вывода"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = "Отзыв"
+        verbose_name_plural = "Отзывы"
+        ordering = ['-pinned', '-order', '-created_at']
+        indexes = [
+            models.Index(fields=['status', '-created_at']),
+            models.Index(fields=['tag']),
+            models.Index(fields=['artwork', 'status']),
+        ]
+    
+    def __str__(self):
+        return f"Отзыв: {self.name} — {self.artwork.title if self.artwork else 'Без работы'}"
+    
+    def primary_photo(self):
+        """Первое фото отзыва"""
+        return self.photos.order_by('order').first()
+    
+    def get_tag_display_custom(self):
+        tag_map = {
+            'interior': 'В интерьере',
+            'delivery': 'Доставка и упаковка',
+        }
+        return tag_map.get(self.tag, self.tag)
+
+
+class ReviewPhoto(models.Model):
+    """Фото к отзыву — поддерживает до 3 фотографий"""
+    review = models.ForeignKey(
+        Review,
+        on_delete=models.CASCADE,
+        related_name='photos',
+        verbose_name="Отзыв"
+    )
+    photo = models.ImageField(
+        upload_to='reviews/photos/%Y/%m/%d/',
+        verbose_name="Фото"
+    )
+    alt = models.CharField(
+        max_length=200,
+        blank=True,
+        default='',
+        verbose_name="Alt"
+    )
+    order = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Порядок"
+    )
+
+    class Meta:
+        verbose_name = "Фото отзыва"
+        verbose_name_plural = "Фото отзывов"
+        ordering = ['order', 'id']
+
+    def __str__(self):
+        return f"Фото для отзыва {self.review.name}"

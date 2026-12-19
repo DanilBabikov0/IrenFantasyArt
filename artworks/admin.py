@@ -1,7 +1,7 @@
 # artworks/admin.py
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Category, Theme, Collection, Artwork, ArtworkImage
+from .models import Category, Theme, Collection, Artwork, ArtworkImage, Review, ReviewPhoto
 from django.core.exceptions import SuspiciousFileOperation
 
 
@@ -13,6 +13,17 @@ class ArtworkImageInline(admin.TabularInline):
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.order_by('order')
+
+
+class ReviewPhotoInline(admin.TabularInline):
+    model = ReviewPhoto
+    extra = 0
+    fields = ['photo', 'alt', 'order']
+    can_delete = True
+    max_num = 3
+    verbose_name = "Фото"
+    verbose_name_plural = "Фото интерьера (до 3)"
+
 
 @admin.register(Artwork)
 class ArtworkAdmin(admin.ModelAdmin):
@@ -44,13 +55,16 @@ class ArtworkAdmin(admin.ModelAdmin):
     
     readonly_fields = ['views', 'created_at', 'updated_at']
 
+
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ['name']
     search_fields = ['name']
 
+
 class ThemeAdmin(admin.ModelAdmin):
     list_display = ['name']
     search_fields = ['name']
+
 
 class CollectionAdmin(admin.ModelAdmin):
     list_display = ['name', 'artworks_count']
@@ -60,6 +74,7 @@ class CollectionAdmin(admin.ModelAdmin):
     def artworks_count(self, obj):
         return obj.artwork_set.count()
     artworks_count.short_description = 'Количество работ'
+
 
 @admin.register(ArtworkImage)
 class ArtworkImageAdmin(admin.ModelAdmin):
@@ -79,6 +94,47 @@ class ArtworkImageAdmin(admin.ModelAdmin):
                 return format_html('<span style="color: red;">Ошибка пути</span>')
         return "-"
     image_preview.short_description = 'Превью'
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ['name', 'city', 'artwork_title', 'tag', 'status', 'pinned', 'order', 'created_at']
+    list_filter = ['status', 'tag', 'pinned', 'created_at']
+    search_fields = ['name', 'city', 'text', 'artwork__title']
+    list_editable = ['status', 'pinned', 'order']
+    readonly_fields = ['created_at', 'updated_at']
+    date_hierarchy = 'created_at'
+    
+    fieldsets = (
+        ('Информация об отзыве', {
+            'fields': ('artwork', 'name', 'city', 'purchase_date', 'text', 'tag')
+        }),
+        ('Медиафайлы', {
+            'fields': ('screenshot',),
+            'classes': ('collapse',)
+        }),
+        ('Публикация', {
+            'fields': ('status', 'consent', 'pinned', 'order'),
+        }),
+        ('Даты', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+    
+    actions = ['publish_reviews', 'unpublish_reviews']
+    
+    def artwork_title(self, obj):
+        return obj.artwork.title if obj.artwork else '—'
+    artwork_title.short_description = 'Работа'
+    
+    def publish_reviews(self, request, queryset):
+        queryset.update(status='published')
+    publish_reviews.short_description = 'Опубликовать выбранные'
+    
+    def unpublish_reviews(self, request, queryset):
+        queryset.update(status='draft')
+    unpublish_reviews.short_description = 'Снять с публикации выбранные'
 
 
 admin.site.register(Category, CategoryAdmin)
